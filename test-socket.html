@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat App Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 800px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 25px;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.8);
+            transition: all 0.3s ease;
+        }
+
+        .section:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.1);
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section h2::before {
+            content: "🚀";
+            font-size: 1.2em;
+        }
+
+        .room-section h2::before { content: "🏠"; }
+        .chat-section h2::before { content: "💬"; }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .chat-container {
+            display: none;
+            flex-direction: column;
+            height: 400px;
+        }
+
+        .chat-container.active {
+            display: flex;
+        }
+
+        .messages {
+            flex: 1;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            overflow-y: auto;
+            background: rgba(255, 255, 255, 0.9);
+            margin-bottom: 15px;
+        }
+
+        .message {
+            margin-bottom: 10px;
+            padding: 10px 15px;
+            border-radius: 20px;
+            max-width: 70%;
+            word-wrap: break-word;
+            animation: messageSlide 0.3s ease;
+        }
+
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.sent {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message.received {
+            background: #f0f0f0;
+            color: #333;
+            margin-right: auto;
+            border-bottom-left-radius: 5px;
+        }
+
+        .message-input-container {
+            display: flex;
+            gap: 10px;
+        }
+
+        .message-input-container input {
+            flex: 1;
+        }
+
+        .status {
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .status.success {
+            background: rgba(76, 175, 80, 0.1);
+            color: #4caf50;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+
+        .status.error {
+            background: rgba(244, 67, 54, 0.1);
+            color: #f44336;
+            border: 1px solid rgba(244, 67, 54, 0.3);
+        }
+
+        .status.info {
+            background: rgba(33, 150, 243, 0.1);
+            color: #2196f3;
+            border: 1px solid rgba(33, 150, 243, 0.3);
+        }
+
+        .connection-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-left: 10px;
+        }
+
+        .connection-indicator.connected {
+            background: #4caf50;
+            box-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+        }
+
+        .connection-indicator.disconnected {
+            background: #f44336;
+            box-shadow: 0 0 10px rgba(244, 67, 54, 0.5);
+        }
+
+        .debug-info {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 10px;
+            margin-top: 10px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Chat App Test Interface</h1>
+        
+        <!-- Room Creation Section -->
+        <div class="section room-section">
+            <h2>Create Room</h2>
+            <div class="form-group">
+                <label for="roomName">Room Name:</label>
+                <input type="text" id="roomName" placeholder="Enter room name">
+            </div>
+            <button onclick="createRoom()">Create Room</button>
+            <div id="roomStatus"></div>
+        </div>
+
+        <!-- Join Room Section -->
+        <div class="section">
+            <h2>Join Room</h2>
+            <div class="form-group">
+                <label for="roomId">Room ID:</label>
+                <input type="text" id="roomId" placeholder="Enter room ID to join">
+            </div>
+            <button onclick="joinRoom()">Join Room</button>
+            <div id="joinStatus"></div>
+        </div>
+
+        <!-- Chat Section -->
+        <div class="section chat-section">
+            <h2>Chat <span class="connection-indicator disconnected" id="connectionIndicator"></span></h2>
+            <div id="chatContainer" class="chat-container">
+                <div id="messages" class="messages"></div>
+                <div class="message-input-container">
+                    <input type="text" id="messageInput" placeholder="Type your message..." onkeypress="handleKeyPress(event)">
+                    <button onclick="sendMessage()" id="sendButton" disabled>Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let socket = null;
+        let currentRoomId = null;
+        const BASE_URL = 'https://b725b684afce.ngrok-free.app';
+        const WS_URL = 'wss://b725b684afce.ngrok-free.app'; // Fixed: Use wss for secure WebSocket over ngrok
+
+        // Common headers for ngrok
+        const getHeaders = () => ({
+            'Content-Type': 'application/json',
+            'ngrok-skip-browser-warning': 'true', // Skip ngrok browser warning
+            'Accept': 'application/json'
+        });
+
+        function showStatus(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="status ${type}">${message}</div>`;
+            setTimeout(() => {
+                if (element.innerHTML.includes(message)) {
+                    element.innerHTML = '';
+                }
+            }, 5000);
+        }
+
+        function showDebugInfo(elementId, info) {
+            const element = document.getElementById(elementId);
+            const debugDiv = element.querySelector('.debug-info') || document.createElement('div');
+            debugDiv.className = 'debug-info';
+            debugDiv.textContent = info;
+            if (!element.querySelector('.debug-info')) {
+                element.appendChild(debugDiv);
+            }
+        }
+
+        async function createRoom() {
+            const roomName = document.getElementById('roomName').value.trim();
+            
+            if (!roomName) {
+                showStatus('roomStatus', 'Please enter a room name', 'error');
+                return;
+            }
+
+            try {
+                console.log('Creating room:', roomName);
+                
+                const response = await fetch(`${BASE_URL}/rooms`, {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify({
+                        name: roomName
+                    })
+                });
+
+                console.log('Response status:', response.status);
+                console.log('Response headers:', Object.fromEntries(response.headers));
+
+                // Check if response is actually JSON
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    const textResponse = await response.text();
+                    console.log('Non-JSON response:', textResponse);
+                    showDebugInfo('roomStatus', `Response was not JSON. Content-Type: ${contentType || 'none'}`);
+                    showStatus('roomStatus', 'Server returned non-JSON response. Check console for details.', 'error');
+                    return;
+                }
+
+                const data = await response.json();
+                console.log('Response data:', data);
+                
+                if (response.ok) {
+                    showStatus('roomStatus', `${data.message}`, 'success');
+                    // Extract room ID from the message
+                    const roomId = data.message.match(/Room Id: ([^\s]+)/)?.[1];
+                    if (roomId) {
+                        document.getElementById('roomId').value = roomId;
+                    }
+                } else {
+                    const errorData = await response.json();
+                    showStatus('roomStatus', `Error: ${errorData.detail || 'Unknown error'}`, 'error');
+                }
+            } catch (error) {
+                console.error('Create room error:', error);
+                showStatus('roomStatus', `Network error: ${error.message}`, 'error');
+                showDebugInfo('roomStatus', `Error details: ${error.stack || error.message}`);
+            }
+        }
+
+        async function joinRoom() {
+            const roomId = document.getElementById('roomId').value.trim();
+            
+            if (!roomId) {
+                showStatus('joinStatus', 'Please enter a room ID', 'error');
+                return;
+            }
+
+            try {
+                console.log('Joining room:', roomId);
+                
+                // First, verify the room exists
+                const response = await fetch(`${BASE_URL}/rooms/${roomId}`, {
+                    method: 'GET',
+                    headers: getHeaders()
+                });
+
+                console.log('Join room response status:', response.status);
+                console.log('Join room response headers:', Object.fromEntries(response.headers));
+
+                // Check if response is actually JSON
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    const textResponse = await response.text();
+                    console.log('Non-JSON response:', textResponse);
+                    showDebugInfo('joinStatus', `Response was not JSON. Content-Type: ${contentType || 'none'}`);
+                    showStatus('joinStatus', 'Server returned non-JSON response. Check console for details.', 'error');
+                    return;
+                }
+
+                const data = await response.json();
+                console.log('Join room data:', data);
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    showStatus('joinStatus', errorData.detail || 'Room not found', 'error');
+                    return;
+                }
+
+                // Close existing connection if any
+                if (socket) {
+                    socket.close();
+                }
+
+                // Connect to WebSocket - make sure this URL is correct
+                const wsUrl = `${WS_URL}/messages/${roomId}`;
+                console.log('Connecting to WebSocket:', wsUrl);
+                
+                socket = new WebSocket(wsUrl);
+                currentRoomId = roomId;
+
+                socket.onopen = function(event) {
+                    console.log('WebSocket connected');
+                    showStatus('joinStatus', `Connected to room: ${data.name}`, 'success');
+                    document.getElementById('chatContainer').classList.add('active');
+                    document.getElementById('sendButton').disabled = false;
+                    document.getElementById('connectionIndicator').className = 'connection-indicator connected';
+                };
+
+                socket.onmessage = function(event) {
+                    console.log('Message received:', event.data);
+                    try {
+                        const messageData = JSON.parse(event.data);
+                        displayMessage(messageData.message, 'received');
+                    } catch (e) {
+                        console.error('Error parsing message:', e);
+                        displayMessage(event.data, 'received');
+                    }
+                };
+
+                socket.onclose = function(event) {
+                    console.log('WebSocket closed:', event.code, event.reason);
+                    showStatus('joinStatus', 'Disconnected from room', 'error');
+                    document.getElementById('sendButton').disabled = true;
+                    document.getElementById('connectionIndicator').className = 'connection-indicator disconnected';
+                };
+
+                socket.onerror = function(error) {
+                    console.error('WebSocket error:', error);
+                    showStatus('joinStatus', 'Connection error', 'error');
+                };
+
+            } catch (error) {
+                console.error('Join room error:', error);
+                showStatus('joinStatus', `Error: ${error.message}`, 'error');
+                showDebugInfo('joinStatus', `Error details: ${error.stack || error.message}`);
+            }
+        }
+
+        function sendMessage() {
+            const messageInput = document.getElementById('messageInput');
+            const message = messageInput.value.trim();
+            
+            if (!message || !socket || socket.readyState !== WebSocket.OPEN) {
+                return;
+            }
+
+            socket.send(message);
+            displayMessage(message, 'sent');
+            messageInput.value = '';
+        }
+
+        function displayMessage(message, type) {
+            const messagesContainer = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.textContent = message;
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Clean up on page unload
+        window.addEventListener('beforeunload', function() {
+            if (socket) {
+                socket.close();
+            }
+        });
+    </script>
+</body>
+</html>
